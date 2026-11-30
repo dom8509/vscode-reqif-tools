@@ -260,7 +260,16 @@ function toggleColumns(): void {
     };
     list.append(el("li", {}, el("label", {}, check, ` ${c}`), changed.has(c) ? el("span", { class: "badge changed" }, "changed") : ""));
   }
-  panel = el("div", { class: "popover" }, el("div", { class: "popover-head" }, el("strong", {}, "Columns"), el("span", { class: "muted" }, "Text, # and ID always show")), list);
+  const setAll = (show: boolean) => {
+    for (const c of data?.diff.columns ?? []) state.columns[c] = show;
+    save();
+    render();
+    toggleColumns();
+  };
+  const all = button("Show all", () => setAll(true));
+  const none = button("Hide all", () => setAll(false), "secondary", "Hide every column, then tick the ones to show");
+  const head = el("div", { class: "popover-head" }, el("strong", {}, "Columns"), el("span", { class: "spacer" }), all, none);
+  panel = el("div", { class: "popover" }, head, el("div", { class: "muted" }, "Text, # and ID always show"), list);
   panel.onclick = (e) => e.stopPropagation();
   document.body.append(panel);
 }

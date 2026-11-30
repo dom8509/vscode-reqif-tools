@@ -287,11 +287,15 @@ function columnsPanel(): HTMLElement {
     setLayout({ ...layout, hidden: [] });
     redraw();
   });
+  const none = button("Hide all", () => {
+    setLayout({ ...layout, hidden: columns().map((c) => c.id) });
+    redraw();
+  }, "secondary", "Hide every column, then tick the ones to show");
   const reset = button("Reset", () => {
     setLayout(defaultLayout(docs()));
     redraw();
   }, "secondary", "Every column, in the file's order, at its first width");
-  box.append(el("div", { class: "popover-head" }, el("strong", {}, "Columns"), el("span", { class: "spacer" }), all, reset), list);
+  box.append(el("div", { class: "popover-head" }, el("strong", {}, "Columns"), el("span", { class: "spacer" }), all, none, reset), list);
   return box;
 }
 
@@ -767,7 +771,7 @@ function table(): HTMLElement {
     colEls.set(c.id, col);
     colgroup.append(col);
   }
-  tableEl.style.width = `${total}px`;
+  if (total > 0) tableEl.style.width = `${total}px`;
 
   const names = el("tr");
   const filters = el("tr", { class: "filters" });
@@ -927,6 +931,10 @@ function drawBody(): void {
   tbody.replaceChildren();
   first = 0;
   drawn = 0;
+  if (visible(columns(), layout).length === 0) {
+    tbody.append(el("tr", {}, el("td", { class: "empty" }, "Every column is hidden. Open Columns ▾ to show some.")));
+    return;
+  }
   if (shown.length === 0) {
     const cols = visible(columns(), layout);
     const why = rowsInScope().length === 0 ? "This document has no rows." : "No row matches the filters.";
